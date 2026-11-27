@@ -18,6 +18,10 @@ exec(mod .. " + SHIFT + S",     'hyprshot -m region -z -o "' .. SHOTS .. '"', { 
 exec(mod .. " + SHIFT + Print", 'hyprshot -m window -z -o "' .. SHOTS .. '"', { desc = "screenshot window" })
 exec(mod .. " + Print",         'hyprshot -m output -o "' .. SHOTS .. '"',    { desc = "screenshot screen" })
 
+-- Screen recording: press to start, press again to stop. The video lands in
+-- ~/Videos/Recordings and on the clipboard, so Ctrl+V pastes it.
+exec(mod .. " + O", BIN .. "/screenrec", { desc = "screen record start/stop (copies video)" })
+
 -- Read text off the screen straight into the clipboard.
 exec(mod .. " + SHIFT + T",
     'grim -g "$(slurp -d -b 00000000 -c 00ff00ff -w 2)" - | tesseract - - | wl-copy',

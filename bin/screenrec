@@ -1,0 +1,101 @@
+#!/usr/bin/env bash
+# screenrec — Super+O: first press starts recording the focused monitor,
+# second press stops it, saves ~/Videos/Recordings/rec-<time>.mp4 and puts the
+# file on the clipboard, so Ctrl+V pastes the video (chat apps, browsers,
+# file managers). In a terminal Ctrl+V pastes the file:// path instead.
+#
+#   screenrec          toggle
+#   screenrec status   prints "recording" or "idle"
+#
+# H.264 via Intel VA-API (wf-recorder), constant 30 fps, no audio, then a
+# stream-copy remux with +faststart so the file starts playing before it has
+# fully uploaded. Stopped with SIGTERM, which wf-recorder finalises cleanly.
+
+set -u
+
+RUN=${XDG_RUNTIME_DIR:-/tmp}
+PIDFILE=$RUN/screenrec.pid
+OUTFILE=$RUN/screenrec.file
+LOCK=$RUN/screenrec.lock
+DIR=$HOME/Videos/Recordings
+RENDER=/dev/dri/renderD128
+
+notify() { notify-send -a screenrec -h string:x-canonical-private-synchronous:screenrec "$@"; }
+
+recording() {
+    [[ -s $PIDFILE ]] || return 1
+    local pid; pid=$(<"$PIDFILE")
+    kill -0 "$pid" 2>/dev/null && [[ $(ps -o comm= -p "$pid") == wf-recorder ]]
+}
+
+if [[ ${1:-} == status ]]; then
+    recording && echo recording || echo idle
+    exit 0
+fi
+
+exec 9>"$LOCK"
+flock -n 9 || exit 0          # a start/stop is already mid-flight
+
+start() {
+    mkdir -p "$DIR"
+    local out mon
+    out=$DIR/rec-$(date +%Y-%m-%d_%H-%M-%S).mp4
+    mon=$(hyprctl monitors -j | jq -r '.[] | select(.focused) | .name')
+    [[ -n $mon ]] || { notify -u critical "Screen recording failed" "No focused monitor"; exit 1; }
+
+    local enc=(-c h264_vaapi -d "$RENDER")
+    [[ -e $RENDER ]] || enc=(-c libx264 -p preset=veryfast -p crf=23)
+
+    setsid wf-recorder -y -r 30 -o "$mon" "${enc[@]}" -f "$out" \
+        </dev/null >"$RUN/screenrec.log" 2>&1 9>&- &
+    local pid=$!
+    echo "$pid" >"$PIDFILE"
+    echo "$out" >"$OUTFILE"
+
+    # wf-recorder dies within a moment if capture or the encoder fails.
+    timeout 0.7 tail --pid="$pid" -f /dev/null
+    if ! kill -0 "$pid" 2>/dev/null; then
+        rm -f "$PIDFILE" "$OUTFILE" "$out"
+        notify -u critical "Screen recording failed" "$(tail -n 3 "$RUN/screenrec.log")"
+        exit 1
+    fi
+    notify -t 1500 "● Recording $mon" "Super+O to stop"
+}
+
+stop() {
+    local pid out
+    pid=$(<"$PIDFILE")
+    out=$(<"$OUTFILE")
+    kill -TERM "$pid"
+    # Wait for the mp4 to be finalised (moov atom written).
+    timeout 15 tail --pid="$pid" -f /dev/null || kill -KILL "$pid" 2>/dev/null
+    rm -f "$PIDFILE" "$OUTFILE"
+
+    if [[ ! -s $out ]] || ! ffprobe -v error "$out" >/dev/null 2>&1; then
+        notify -u critical "Screen recording failed" "Nothing usable was written to $out"
+        exit 1
+    fi
+
+    # Move the index to the front; stream copy, so it takes a moment even for long takes.
+    local tmp=${out%.mp4}.tmp.mp4
+    if ffmpeg -v error -y -i "$out" -c copy -movflags +faststart "$tmp"; then
+        mv -f "$tmp" "$out"
+    else
+        rm -f "$tmp"
+    fi
+
+    # text/uri-list is what Chrome, Electron apps and file managers read a
+    # copied file from. wl-copy forks and keeps serving it in the background.
+    printf 'file://%s\r\n' "$out" | wl-copy -t text/uri-list 9>&-
+
+    local secs
+    secs=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$out" | cut -d. -f1)
+    notify -t 3000 "Recording copied — Ctrl+V to paste" "$(basename "$out") · ${secs:-?}s · $(du -h "$out" | cut -f1)"
+}
+
+if recording; then
+    stop
+else
+    rm -f "$PIDFILE" "$OUTFILE"   # stale state from a crash
+    start
+fi
