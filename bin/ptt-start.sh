@@ -34,7 +34,7 @@ if [[ -s $PIDFILE ]]; then
     rm -f "$PIDFILE"              # stale: the last take died without a stop
 fi
 
-rm -f "$WAV"
+rm -f "$WAV" "$RUN/ptt.cancel"   # a fresh take starts uncancelled
 # `timeout` bounds a take whose release never arrives; it forwards SIGTERM to
 # pw-record, which then closes the WAV cleanly.
 setsid timeout "$PTT_MAX_SECONDS" \

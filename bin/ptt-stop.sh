@@ -78,6 +78,13 @@ log() {
             strftime("%F %T"), dur, b-a, c-b, d-c, d-a, n, st }' >>"$LOG"
 }
 
+# Super+BackSpace (ptt-cancel.sh) during transcription: drop the text.
+cancelled() { [[ -e $RUN/ptt.cancel ]]; }
+if cancelled; then
+    log "$t_asr" cancelled
+    exit 0
+fi
+
 if [[ -z $text ]]; then
     log "$t_asr" empty
     notify "Nothing heard"
@@ -114,7 +121,9 @@ while True:
 PY
 }
 
-if ! mods_up; then
+mods_up; mods=$?
+cancelled && { log "$(now)" cancelled; exit 0; }   # cancelled while waiting
+if (( mods != 0 )); then
     printf '%s' "$text" | wl-copy
     log "$(now)" mods-held
     notify "Modifier still held — copied instead: $text"

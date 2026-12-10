@@ -39,6 +39,9 @@ exec(mod .. " + Y", HOME .. "/scripts/ptt-stop.sh",  { release = true, desc = "d
 -- release; with no take running, ptt-stop.sh exits at once.
 exec(mod .. " + Super_L", HOME .. "/scripts/ptt-stop.sh",
     { release = true, non_consuming = true, desc = "dictation: stop if Super is let go first" })
+-- Changed your mind? Tap Backspace while still holding Super+Y (= Super+BackSpace):
+-- the take is discarded and nothing is typed. Also works during transcription.
+exec(mod .. " + BackSpace", HOME .. "/scripts/ptt-cancel.sh", { desc = "dictation: cancel the take" })
 
 -- ---------------------------------------------------------------------------
 -- Trackpad-less window handling: vim motions
