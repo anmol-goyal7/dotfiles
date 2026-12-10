@@ -120,6 +120,7 @@ exec(mod .. " + C",      "claude-desktop", { desc = "Claude desktop" })
 hl.unbind(mod .. " + G") -- was group toggle in binds.lua
 exec(mod .. " + G",      "spotify",    { desc = "Spotify" })
 exec(mod .. " + T",      'google-chrome-stable --new-window "file://' .. HOME .. '/Downloads/MR.pdf"', { desc = "open MR.pdf" })
+exec(mod .. " + SHIFT + C", 'google-chrome-stable --new-window "file://' .. HOME .. '/Downloads/CSAPP_2016.pdf"', { desc = "open CSAPP book" })
 bind(mod .. " + A",      hl.dsp.global("quickshell:overviewToggle"), { desc = "overview" })
 
 exec(mod .. " + SHIFT + Return", S .. "/Dropterminal.sh " .. apps.term, { desc = "drop-down terminal" })
