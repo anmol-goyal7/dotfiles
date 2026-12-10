@@ -153,7 +153,7 @@ alias update='sudo pacman -Syu'
 alias install='sudo pacman -S'
 alias remove='sudo pacman -Rs'
 alias search='pacman -Ss'
-alias hyprland='start-hyprland'   # 0.56+ watchdog launcher; bare binary warns at startup
+alias hyprland='(cd ~ && start-hyprland)'   # 0.56+ watchdog launcher; cd ~ so apps it spawns (kitty) don't inherit wherever you were on the tty
 
 # AFK mode — `afk 9h` blocks dim/lock/suspend/lid-close; `suspend` ends the
 # window and hands control back to hypridle. It does NOT sleep the laptop.

@@ -111,7 +111,7 @@ exec(mod .. " + slash",     "pkill rofi || " .. BIN .. "/keys", { desc = "keybin
 -- ---------------------------------------------------------------------------
 -- Apps
 -- ---------------------------------------------------------------------------
-exec(mod .. " + Return", apps.term,    { desc = "terminal" })
+exec(mod .. " + Return", apps.term .. " -d " .. HOME, { desc = "terminal (always opens in ~, not Hyprland's cwd)" })
 exec(mod .. " + E",      apps.files,   { desc = "file manager" })
 exec(mod .. " + B",      apps.browser, { desc = "browser" })
 exec(mod .. " + D",      "brave",      { desc = "Brave" })
