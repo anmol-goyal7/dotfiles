@@ -14,19 +14,6 @@ const blocked = [
   'https://www.youtube.com/c/mkbhd/shorts',
   'https://www.youtube.com/user/marquesbrownlee/shorts',
   'https://www.youtube.com/hashtag/funny/shorts',
-  'https://www.instagram.com/reels/',
-  'https://www.instagram.com/reels',
-  'https://www.instagram.com/reels/C9abc123/',
-  'https://www.instagram.com/reel/C9abc123/',
-  'https://instagram.com/reel/C9abc123/?igsh=xyz',
-  'https://www.instagram.com/natgeo/reels/',
-  'https://www.instagram.com/natgeo/reel/C9abc123/',
-  'https://www.instagram.com/',
-  'https://www.instagram.com/p/C9abc123/',
-  'https://www.instagram.com/natgeo/',
-  'https://www.instagram.com/direct/inbox/',
-  'https://www.instagram.com/stories/natgeo/123/',
-  'https://instagr.am/p/C9abc123/',
 ];
 
 const allowed = [
@@ -43,7 +30,11 @@ const allowed = [
   'https://notyoutube.com/shorts/dQw4w9WgXcQ',
   'https://youtube.com.evil.example/shorts/dQw4w9WgXcQ',
   'https://example.com/reels/',
-  'https://notinstagram.com/',
+  'https://www.instagram.com/',
+  'https://www.instagram.com/reels/',
+  'https://www.instagram.com/reel/C9abc123/',
+  'https://www.instagram.com/direct/inbox/',
+  'https://instagr.am/p/C9abc123/',
   'not a url',
   '',
 ];

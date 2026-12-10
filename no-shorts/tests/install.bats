@@ -22,7 +22,7 @@ key_id() {
   [ "$status" -eq 0 ]
   id=$(key_id)
   run jq -e --arg id "$id" '
-    (.URLBlocklist | index("youtube.com/shorts") and index("instagram.com") and index("instagr.am"))
+    (.URLBlocklist | index("youtube.com/shorts") and (index("instagram.com") | not))
     and .ExtensionSettings[$id].installation_mode == "force_installed"
     and .ExtensionSettings[$id].update_url == "file:///usr/local/share/no-shorts/update.xml"
   ' "$CHROME"
@@ -62,7 +62,7 @@ key_id() {
   "$ROOT/install.sh"
   run jq -e '
     .policies.DisableTelemetry
-    and (.policies.WebsiteFilter.Block | index("*://*.tiktok.com/*") and index("*://*.youtube.com/shorts*") and index("*://*.instagram.com/*"))
+    and (.policies.WebsiteFilter.Block | index("*://*.tiktok.com/*") and index("*://*.youtube.com/shorts*") and (index("*://*.instagram.com/*") | not))
   ' "$FIREFOX"
   [ "$status" -eq 0 ]
 }

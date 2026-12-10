@@ -1,8 +1,7 @@
 // ==UserScript==
 // @name        no-shorts
-// @description Blocks YouTube Shorts (the rest of YouTube keeps working) and all of Instagram.
+// @description Blocks YouTube Shorts (the rest of YouTube keeps working).
 // @match       *://*.youtube.com/*
-// @match       *://*.instagram.com/*
 // @run-at      document-start
 // @noframes
 // ==/UserScript==
@@ -11,9 +10,9 @@
 // Chrome/Brave extension (install.sh), as a qutebrowser greasemonkey script,
 // and by node for the tests, which only need isBlocked().
 //
-// The browser policy's URLBlocklist already stops a full page load of a Short
-// or a Reel. It cannot see the rest: both sites are single-page apps that
-// change the URL with history.pushState, which is not a navigation as far as
+// The browser policy's URLBlocklist already stops a full page load of a Short.
+// It cannot see the rest: YouTube is a single-page app that changes the URL
+// with history.pushState, which is not a navigation as far as
 // the blocklist is concerned, so clicking a Short on the YouTube home page
 // would sail straight past it. That gap is what this script closes.
 
@@ -33,15 +32,13 @@
       return false;
     }
     if (onSite(url.hostname, 'youtube.com')) return YOUTUBE.test(url.pathname);
-    // Instagram is blocked whole, DMs and all.
-    if (onSite(url.hostname, 'instagram.com') || onSite(url.hostname, 'instagr.am')) return true;
     return false;
   }
 
   if (typeof module === 'object' && module.exports) module.exports = { isBlocked };
   if (typeof window === 'undefined') return;
 
-  // Hiding is cosmetic and best effort: these are YouTube's and Instagram's
+  // Hiding is cosmetic and best effort: these are YouTube's
   // element names, which change. The navigation checks below are what block.
   const CSS = {
     'youtube.com': `
@@ -65,16 +62,6 @@
       ytm-video-with-context-renderer:has(a[href^="/shorts/"])
       { display: none !important; }`,
   };
-
-  // A whole-site block has no home page to fall back to, so it gets a dead
-  // page instead. The policy already does this in Chrome, Brave and Firefox;
-  // this is for qutebrowser.
-  if (isBlocked(location.origin + '/')) {
-    window.stop();
-    document.documentElement.innerHTML =
-      '<body style="background:#000;color:#888;font:16px sans-serif;padding:2em">Blocked by no-shorts.</body>';
-    return;
-  }
 
   const site = Object.keys(CSS).find((s) => onSite(location.hostname, s));
   const style = document.createElement('style');

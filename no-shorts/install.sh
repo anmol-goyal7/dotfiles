@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Blocks YouTube Shorts and all of Instagram in Chrome, Brave and Firefox for
+# Blocks YouTube Shorts in Chrome, Brave and Firefox for
 # good: no schedule, no off switch, and neither browser lets you remove it.
 #   sudo ./install.sh        install, or upgrade after editing extension/
 #   sudo ./uninstall.sh      the only way back out
@@ -14,17 +14,18 @@ FIREFOX_POLICY=/etc/firefox/policies/policies.json
 D=${DESTDIR:-}
 
 # Chrome's blocklist matches host (subdomains included) plus a path prefix.
-URLS='["youtube.com/shorts", "instagram.com", "instagr.am"]'
+URLS='["youtube.com/shorts"]'
 # Firefox's WebsiteFilter takes match patterns, and *.host covers the bare host.
 FIREFOX_URLS='[
-  "*://*.youtube.com/shorts*", "*://*.youtube.com/*/shorts*",
-  "*://*.instagram.com/*", "*://*.instagr.am/*"
+  "*://*.youtube.com/shorts*", "*://*.youtube.com/*/shorts*"
 ]'
 
-# What installs before Instagram was blocked whole added; upgrades drop it.
+# Instagram patterns older installs added (Reels, then the whole site until
+# 2026-11-16, when Instagram was unblocked); upgrades drop them.
 OLD_FIREFOX_URLS='[
   "*://*.instagram.com/reels/*", "*://*.instagram.com/reel/*",
-  "*://*.instagram.com/*/reels/*", "*://*.instagram.com/*/reel/*"
+  "*://*.instagram.com/*/reels/*", "*://*.instagram.com/*/reel/*",
+  "*://*.instagram.com/*", "*://*.instagr.am/*"
 ]'
 
 die() { echo "install.sh: $*" >&2; exit 1; }
